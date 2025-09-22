@@ -1,0 +1,133 @@
+# Problem-Solving-Case---BookMyShow
+P1 – Entities, Attributes, and Table Structures
+
+From the BookMyShow example, we can identify the following entities:
+
+Theatre
+
+Attributes: theatre_id, name, location
+
+Movie
+
+Attributes: movie_id, title, language, format (2D, 3D, IMAX, etc.), censor_rating (UA, A, U), duration
+
+Show (represents a scheduled screening of a movie in a theatre)
+
+Attributes: show_id, movie_id, theatre_id, show_date, show_time, screen_number
+
+Screen (each theatre has multiple screens)
+
+Attributes: screen_id, theatre_id, screen_number, capacity
+
+Table Structures (Normalized to BCNF)
+1. Theatre
+
+   CREATE TABLE Theatre (
+    theatre_id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    location VARCHAR(100) NOT NULL
+  );
+
+2. Movie
+CREATE TABLE Movie (
+    movie_id INT AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(150) NOT NULL,
+    language VARCHAR(50) NOT NULL,
+    format VARCHAR(20) NOT NULL,   
+    censor_rating VARCHAR(10) NOT NULL,  
+    duration INT NOT NULL          
+);
+3. Screen
+
+ CREATE TABLE Screen (
+    screen_id INT AUTO_INCREMENT PRIMARY KEY,
+    theatre_id INT NOT NULL,
+    screen_number INT NOT NULL,
+    capacity INT NOT NULL,
+    FOREIGN KEY (theatre_id) REFERENCES Theatre(theatre_id)
+);
+4. Show
+CREATE TABLE Show (
+    show_id INT AUTO_INCREMENT PRIMARY KEY,
+    movie_id INT NOT NULL,
+    theatre_id INT NOT NULL,
+    screen_id INT NOT NULL,
+    show_date DATE NOT NULL,
+    show_time TIME NOT NULL,
+    FOREIGN KEY (movie_id) REFERENCES Movie(movie_id),
+    FOREIGN KEY (theatre_id) REFERENCES Theatre(theatre_id),
+    FOREIGN KEY (screen_id) REFERENCES Screen(screen_id)
+);
+
+
+Sample Data
+
+
+Insert Theatres
+
+INSERT INTO Theatre (name, location) 
+VALUES 
+('PVR Nexus', 'Forum Mall, Bangalore'),
+('INOX Central', 'Hyderabad');
+
+
+Insert Movies
+
+INSERT INTO Movie (title, language, format, censor_rating, duration)
+VALUES
+('Dasara', 'Telugu', '2D', 'UA', 156),
+('Kisi Ka Bhai Kisi Ki Jaan', 'Hindi', '2D', 'UA', 145),
+('Tu Jhoothi Main Makkar', 'Hindi', '2D', 'UA', 142),
+('Avatar: The Way of Water', 'English', '3D', 'UA', 192);
+
+
+Insert Screens
+
+INSERT INTO Screen (theatre_id, screen_number, capacity)
+VALUES
+(1, 1, 200),
+(1, 2, 250),
+(2, 1, 180);
+
+
+Insert Shows
+
+INSERT INTO Show (movie_id, theatre_id, screen_id, show_date, show_time)
+VALUES
+(1, 1, 1, '2023-04-25', '12:15:00'),
+(2, 1, 1, '2023-04-25', '01:00:00'),
+(2, 1, 2, '2023-04-25', '04:10:00'),
+(3, 1, 1, '2023-04-25', '01:15:00'),
+(4, 1, 2, '2023-04-25', '07:20:00');
+
+
+P2 – SQL Query
+
+Query: List all shows on a given date at a given theatre with timings.
+
+SELECT 
+    m.title AS movie_title,
+    m.language,
+    m.format,
+    s.show_date,
+    s.show_time,
+    sc.screen_number
+FROM Show s
+JOIN Movie m ON s.movie_id = m.movie_id
+JOIN Screen sc ON s.screen_id = sc.screen_id
+JOIN Theatre t ON s.theatre_id = t.theatre_id
+WHERE s.show_date = '2023-04-25'
+  AND t.name = 'PVR Nexus';
+
+
+Output Example (for April 25, PVR Nexus):
+movie_title                  | language | format | show_date  | show_time | screen_number
+------------------------------------------------------------------------------------------------
+Dasara                       | Telugu   | 2D     | 2023-04-25 | 12:15:00  | 1
+Kisi Ka Bhai Kisi Ki Jaan    | Hindi    | 2D     | 2023-04-25 | 01:00:00  | 1
+Kisi Ka Bhai Kisi Ki Jaan    | Hindi    | 2D     | 2023-04-25 | 04:10:00  | 2
+Tu Jhoothi Main Makkar       | Hindi    | 2D     | 2023-04-25 | 01:15:00  | 1
+Avatar: The Way of Water     | English  | 3D     | 2023-04-25 | 07:20:00  | 2
+
+    location VARCHAR(100) NOT NULL
+);
